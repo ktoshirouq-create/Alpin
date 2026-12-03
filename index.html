@@ -476,27 +476,55 @@ body[data-view="obj"] .facts div{border-left:2px solid color-mix(in srgb,var(--o
 .monthcard{margin-top:14px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--rule)}
 .monthcard h3{font:700 20px/1 "Barlow Condensed",sans-serif;margin:0 0 6px}.monthcard p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
 #runweekdlg form,#runlogdlg form,#runsetdlg form{padding:20px;display:flex;flex-direction:column;gap:12px}
-.rwrows{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.rwdays{grid-area:days;order:1;display:flex;gap:5px;margin-bottom:6px}
-.rwday{flex:1;background:var(--bg);border:1.5px solid var(--rule);border-radius:10px;padding:6px 0 5px;
-  color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
+.rwrows{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.rwprog{margin:6px 0 2px}
+.rwbar{height:6px;border-radius:3px;background:var(--prop);overflow:hidden;display:flex}
+.rwbar i{display:block;height:100%}
+.rwbar .done{background:var(--run,#3DAE74)}.rwbar .plan{background:color-mix(in srgb,#3DAE74 45%,var(--prop))}
+.rwbar .new{background:repeating-linear-gradient(135deg,var(--acc) 0 4px,color-mix(in srgb,var(--acc) 55%,var(--prop)) 4px 8px)}
+.rwlab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px}
+.rwlab b{color:var(--ink);font-weight:600}
+h4.rwsec{font:600 11px Barlow,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--far);margin:12px 0 2px}
+.rwh{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--rule);font-size:14.5px}
+.rwsec+.rwh{border-top:0}
+.rwh .d{width:54px;color:var(--muted);font-size:13px;flex:0 0 auto}
+.rwh b{flex:1;font-weight:600}
+.rwh .st{font-size:12.5px;color:var(--muted)}.rwh .st.ok{color:#3DAE74}
+.rwlist{display:flex;flex-direction:column;gap:8px}
+.rwrow{border-radius:14px;background:var(--panel)}
+.rwsum{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.rwsum .dd{width:38px;text-align:center;flex:0 0 auto}
+.rwsum .dd b{display:block;font:600 11px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.rwsum .dd i{display:block;font:700 21px/1 "Barlow Condensed",sans-serif;font-style:normal;color:var(--ink)}
+.rwsum .what{flex:1;min-width:0}
+.rwsum .what b{display:block;font:700 18px/1.15 "Barlow Condensed",sans-serif;color:var(--ink)}
+.rwsum .what small{font-size:13px;color:var(--muted)}
+.rwsum .a{color:var(--acc);font:600 13px Barlow,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.rwbody{padding:0 12px 12px}
+.rwdays{display:flex;gap:5px;margin-bottom:10px}
+.rwday{flex:1;background:var(--bg);border:1.5px solid transparent;border-radius:10px;padding:6px 0 9px;
+  color:var(--far);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;overflow:hidden}
 .rwday b{font:600 10.5px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase}
-.rwday i{font-style:normal;font:700 14px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
-.rwday.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.rwday i{font-style:normal;font:700 16px/1.05 "Barlow Condensed",sans-serif;color:var(--ink)}
+.rwday.wk{background-image:repeating-linear-gradient(135deg,color-mix(in srgb,var(--muted) 7%,transparent) 0 6px,transparent 6px 12px)}
+.rwday.on{border-color:var(--acc);background-color:color-mix(in srgb,var(--acc) 16%,var(--bg))}
 .rwday.on i,.rwday.on b{color:var(--acc)}
-.rwday.off{opacity:.33}
+.rwday.off{opacity:.3}
 .rwday.qui i{color:var(--muted)}
 .rwday em{position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--muted)}
-.rwtypes{grid-area:kinds;order:2;display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
-.rwchip{background:none;border:1.5px solid var(--rule);border-radius:999px;padding:5px 11px;
+.rwday em.r{background:#3DAE74}
+.rwtypes{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.rwchip{background:none;border:1.5px solid var(--rule);border-radius:999px;padding:5px 9px;flex:0 0 auto;
   color:var(--muted);font:600 12.5px Barlow,sans-serif;white-space:nowrap}
 .rwchip.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .rwchip.more{border-style:dashed}
 .rwchip.tag{border-radius:9px;margin-left:auto}
-.rwrow{display:grid;grid-template-columns:1fr 1fr auto;grid-template-areas:"days days days" "kinds kinds kinds" "k s x";gap:6px;padding:10px;border-radius:12px;background:var(--panel)}
-.rwrow select,.rwrow input{font-size:15px;padding:8px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
-.rwrow .kmin{order:3;grid-area:k;display:flex;align-items:center;gap:6px;flex-direction:row;font-weight:400}
-.rwrow .kmin input{width:5.5em}.rwrow [data-f=start]{order:4;grid-area:s}.rwrow .hx{order:5;grid-area:x;align-self:center}
+.rwnums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rwnums label{font-size:12.5px;color:var(--muted);font-weight:600}
+.rwnums input{font-size:15px;padding:9px 8px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0;width:100%;margin-top:6px}
+.rwnums .stepper input{margin-top:0;padding-left:34px;padding-right:34px;text-align:center}
+.rwnums .stepbtn{width:30px;height:30px;font-size:19px}
+.rwrm{display:block;margin:10px 0 0 auto;color:var(--muted);font-size:13px}
 .feelrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.feelrow>span{color:var(--muted);margin-right:4px}
 .feelrow label{flex-direction:row;align-items:center;gap:6px;padding:8px 12px;border:1.5px solid var(--rule);border-radius:999px;font-weight:600}
 .feelrow input{accent-color:var(--acc)}
@@ -1454,7 +1482,7 @@ button.chip::after{display:none}
   <div class="fabtns"><button class="btn" id="faPrev">Back</button><button class="btn pri" id="faGo">Start</button><button class="btn" id="faNext">Next</button></div>
 </div>
 <script>
-const BUILD='128';
+const BUILD='129';
 /* ---------- drawing ---------- */
 const L1=28,L2=28,T=38,UA=20,FA=18;
 const rad=d=>d*Math.PI/180;
@@ -3850,48 +3878,62 @@ function openRunWeek(offset){
   document.getElementById('runweekdlg').showModal();
 }
 function loadRunWeek(base){
-  RW={ws:base,W:weekInfo(base),runs:[],have:[],loading:true};drawRunWeek();
+  RW={ws:base,W:weekInfo(base),runs:[],have:[],loading:true,open:null,more:-1};drawRunWeek();
   (async()=>{try{await pullPlans()}catch(e){}
-    const sug=suggestWeek(base);RW={ws:base,W:sug.W,runs:sug.runs,have:sug.have,short:sug.short,loading:false};drawRunWeek()})();
+    const sug=suggestWeek(base);RW={ws:base,W:sug.W,runs:sug.runs,have:sug.have,short:sug.short,loading:false,open:null,more:-1};drawRunWeek()})();
 }
 function drawRunWeek(){
   const W=RW.W,days=[...Array(7)].map((_,i)=>addDays(RW.ws,i)),today=dayOf(new Date());
   document.getElementById('rwTitle').textContent=`Week ${W.idx} · ${W.phase.name}${W.cutback?' · cutback':''}`;
   const thisW=dayOf(mondayOf(new Date()));
-  const haveKm=(RW.have||[]).reduce((a,x)=>a+(+x.km||0),0),tot=RW.runs.reduce((a,x)=>a+(+x.km||0),0)+haveKm;
-  const others={};plansCache().filter(p=>p.tab!=='Run').forEach(p=>{(others[p.date]=others[p.date]||[]).push(ICON(tabName(p.tab))||'•')});
-  const runDays=RS().days||[0,1,2,4];
-  document.getElementById('rwSub').textContent=`${dayOf(RW.ws)===thisW?'this week · ':''}${days[0].toLocaleDateString(undefined,{day:'numeric',month:'short'})} – ${days[6].toLocaleDateString(undefined,{day:'numeric',month:'short'})} · target ${W.target} km, planned ${Math.round(tot*10)/10} km`;
-  const haveHTML=(RW.have||[]).length?`<div class="rwhave"><h4>Already this week</h4>
-    <div class="tl">${RW.have.map(x=>`<div class="ev${x.done?' done':''}" style="--tc:${x.done?'var(--rest)':colOf('Run')}">
-      <span class="time">${esc(parseDay(x.date).toLocaleDateString(undefined,{weekday:'short',day:'numeric'}))}</span>
-      <b>${esc(RUNLBL[x.type]||x.title)}${x.km?' · '+x.km+' km':''}</b><small>${x.done?'done':'planned'}</small></div>`).join('')}</div></div>`:'';
+  const have=RW.have||[],doneKm=have.filter(x=>x.done).reduce((a,x)=>a+(+x.km||0),0),planKm=have.filter(x=>!x.done).reduce((a,x)=>a+(+x.km||0),0);
+  const newKm=RW.runs.reduce((a,x)=>a+(+x.km||0),0),tot=doneKm+planKm+newKm;
+  // other sessions by day, as names: they go into a tooltip, never as markup
+  const others={};plansCache().filter(p=>p.tab!=='Run').forEach(p=>{(others[p.date]=others[p.date]||[]).push(tabName(p.tab))});
+  const bz=busyDays(),runDays=RS().days||[0,1,2,4];
+  const short=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short'});
+  document.getElementById('rwSub').textContent=`${dayOf(RW.ws)===thisW?'This week · ':''}${short(days[0])} – ${short(days[6])}`;
+  const r1=x=>Math.round(x*10)/10,full=Math.max(W.target,tot)||1,pc=k=>Math.round(k/full*1000)/10;
+  const prog=RW.loading?'':`<div class="rwprog"><div class="rwbar"><i class="done" style="width:${pc(doneKm)}%"></i><i class="plan" style="width:${pc(planKm)}%"></i><i class="new" style="width:${pc(newKm)}%"></i></div>
+    <div class="rwlab"><span><b>${r1(tot)}</b> of ${W.target} km${RW.runs.length?` with ${RW.runs.length>1?'these runs':'this run'}`:''}</span><span>${doneKm?r1(doneKm)+' km done':''}</span></div></div>`;
+  const haveHTML=have.length?`<h4 class="rwsec">Already this week</h4>${have.map(x=>`<div class="rwh">
+      <span class="d">${esc(parseDay(x.date).toLocaleDateString(undefined,{weekday:'short',day:'numeric'}))}</span>
+      <b>${esc(RUNLBL[x.type]||x.title)}${x.km?' · '+x.km+' km':''}</b><span class="st${x.done?' ok':''}">${x.done?'✓ done':'planned'}</span></div>`).join('')}`:'';
   const thin=!RW.loading&&RW.runs.length&&!RW.short&&tot<W.target*.9;
   const awayDays=days.map(dayOf).filter(ds=>tripDays().has(ds)),awayO=awayDays.length?objOn(awayDays[0])[0]:null;
   const awayNote=awayO&&!RW.loading?`<p class="hint">${awayO.icon} Away for ${esc(awayO.name)} on ${awayDays.length} day${awayDays.length>1?'s':''} this week, so no runs are planned then.</p>`:'';
-  const note=awayNote+(RW.loading?'<p class="empty">Checking your calendar…</p>':'')+(RW.loading?'':RW.short?`<p class="hint">Every run day this week already has a run. Step to another week with ‹ ›, or add one anyway.</p>`:thin?`<p class="hint">With ${runDays.length} run days, this week comes to about ${Math.round(tot)} km of the ${W.target} km target. That's fine; tick another day in Run settings if you want to close the gap.</p>`:RW.short?`<p class="hint">Only ${RW.runs.length} of your run days are free this week, so the rest of the distance goes on those runs. Tick more days in Run settings if you want another run.</p>`:'');
-  document.getElementById('rwRows').innerHTML=haveHTML+note+(RW.loading?'':RW.runs.length?RW.runs.map((x,i)=>`<div class="rwrow" data-i="${i}">
-<div class="rwdays">${days.map((d,di)=>{const ds=dayOf(d),o=others[ds],rn=(RW.have||[]).some(h=>h.date===ds);
+  const note=RW.loading?'':RW.short&&RW.runs.length?'<p class="hint">Every run day this week already has a run, so this one is extra.</p>'
+    :thin?`<p class="hint">${runDays.length} run days come to about ${Math.round(tot)} of ${W.target} km. Tick another day in Run settings to close the gap.</p>`:'';
+  if(RW.open&&!RW.runs.includes(RW.open))RW.open=null;
+  const row=(x,i)=>{
+    if(x.type==='trail'){x.type='easy';x.trail=true}
+    const open=RW.open===x,d=parseDay(x.date),tg=x.trail?['trail']:[];
+    const mins=x.km?Math.max(15,Math.round((+x.km)*runPaceOn(x.type,tg)/5)*5):0;
+    const sum=`<button type="button" class="rwsum" data-ropen="${i}"><span class="dd"><b>${esc(d.toLocaleDateString(undefined,{weekday:'short'}))}</b><i>${d.getDate()}</i></span>
+      <span class="what"><b>${esc(RUNLBL[x.type]||'Run')}${x.trail?' · trail':''}${x.km?' · '+x.km+' km':''}</b><small>${esc(x.start||'')}${mins?' · about '+LENOF(mins):''}</small></span>
+      <span class="a">${open?'Done':'Change'}</span></button>`;
+    if(!open)return `<div class="rwrow" data-i="${i}">${sum}</div>`;
+    const order=['long','easy','tempo','threshold','intervals','mp','race'];
+    const use=runUse(),ranked=order.slice().sort((a,b)=>(use[b]||0)-(use[a]||0)||order.indexOf(a)-order.indexOf(b));
+    const show=ranked.slice(0,3);if(!show.includes(x.type))show.splice(2,1,x.type);
+    const chip=t=>`<button type="button" class="rwchip${t===x.type?' on':''}" data-rt="${i}" data-t="${t}">${esc(RUNSHORT[t]||RUNLBL[t])}</button>`;
+    const rest=order.filter(t=>!show.includes(t)),all=RW.more===i;
+    const types=(all?order.map(chip).join('')+`<button type="button" class="rwchip more" data-rmore="-1">Fewer</button>`
+        :show.map(chip).join('')+`<button type="button" class="rwchip more" data-rmore="${i}">More</button>`)
+      +`<button type="button" class="rwchip tag${x.trail?' on':''}" data-rtrail="${i}">${x.trail?'✓ ':''}Trail</button>`;
+    const dayBtns=days.map((dd,di)=>{const ds=dayOf(dd),o=others[ds],rn=have.some(h=>h.date===ds);
       const past=ds<today,taken=RW.runs.some((r,ri)=>r.date===ds&&ri!==i);
-      return `<button type="button" class="rwday${ds===x.date?' on':''}${past||taken?' off':''}${runDays.includes(di)?'':' qui'}"
-        ${past||taken?'disabled':''} data-rd="${i}" data-d="${ds}"
-        title="${esc(d.toLocaleDateString(undefined,{weekday:'long',day:'numeric'}))}${rn?' · run planned':''}${o?' · '+o.join(''):''}">
-        <b>${esc(d.toLocaleDateString(undefined,{weekday:'narrow'}))}</b><i>${d.getDate()}</i>${rn||o?'<em></em>':''}</button>`}).join('')}</div>
-<div class="rwtypes">${(() => {
-      if(x.type==='trail'){x.type='easy';x.trail=true}
-      const order=['long','easy','tempo','threshold','intervals','mp','race'];
-      const use=runUse();const ranked=order.slice().sort((a,b)=>(use[b]||0)-(use[a]||0)||order.indexOf(a)-order.indexOf(b));
-      const show=ranked.slice(0,3);
-      if(!show.includes(x.type))show.splice(2,1,x.type);
-      const chip=t=>`<button type="button" class="rwchip${t===x.type?' on':''}" data-rt="${i}" data-t="${t}">${esc(RUNSHORT[t]||RUNLBL[t])}</button>`;
-      const rest=order.filter(t=>!show.includes(t));
-      return show.map(chip).join('')+(RW.more===i?rest.map(chip).join('')+`<button type="button" class="rwchip more" data-rmore="-1">Fewer</button>`
-        :`<button type="button" class="rwchip more" data-rmore="${i}">${rest.length} more</button>`)
-        +`<button type="button" class="rwchip tag${x.trail?' on':''}" data-rtrail="${i}">${x.trail?'✓ ':''}Trail</button>`})()}</div>
-    <label class="kmin"><input data-f="km" type="number" inputmode="decimal" min="1" max="50" step="0.5" value="${x.km}" aria-label="Kilometres">km</label>
-    <input data-f="start" type="time" value="${x.start}" aria-label="Start time">
-            <button type="button" class="link hx" data-rm="${i}" aria-label="Remove run">✕</button></div>`).join('')
-    :((RW.have||[]).length?`<p class="empty">${dayOf(RW.ws)===dayOf(mondayOf(new Date()))?'This week':'That week'} is already planned. Step to another week with ‹ ›.</p>`:'<p class="empty">No run days left. Step to another week with ‹ ›.</p>'));
+      const tip=[dd.toLocaleDateString(undefined,{weekday:'long',day:'numeric'}),rn?'run planned':'',o?o.join(', '):'',bz[ds]?'work':''].filter(Boolean).join(' · ');
+      return `<button type="button" class="rwday${ds===x.date?' on':''}${past||taken?' off':''}${runDays.includes(di)?'':' qui'}${bz[ds]?' wk':''}" ${past||taken?'disabled':''} data-rd="${i}" data-d="${ds}" title="${esc(tip)}"><b>${esc(dd.toLocaleDateString(undefined,{weekday:'narrow'}))}</b><i>${dd.getDate()}</i>${rn||o?`<em${rn?' class="r"':''}></em>`:''}</button>`}).join('');
+    return `<div class="rwrow open" data-i="${i}">${sum}<div class="rwbody">
+      <div class="rwdays">${dayBtns}</div>
+      <div class="rwtypes${all?' all':''}">${types}</div>
+      <div class="rwnums"><label>Distance, km<span class="stepper"><button type="button" class="stepbtn" data-step="-0.5" aria-label="less">–</button><input data-f="km" type="number" inputmode="decimal" min="1" max="50" step="0.5" value="${x.km}" aria-label="Kilometres"><button type="button" class="stepbtn" data-step="0.5" aria-label="more">+</button></span></label>
+        <label>Start<input data-f="start" type="time" value="${esc(x.start||'')}" aria-label="Start time"></label></div>
+      <button type="button" class="link rwrm" data-rm="${i}">Remove this run</button></div></div>`};
+  document.getElementById('rwRows').innerHTML=prog+haveHTML+awayNote+(RW.loading?'<p class="empty">Checking your calendar…</p>'
+    :RW.runs.length?`<h4 class="rwsec">Add</h4><div class="rwlist">${RW.runs.map(row).join('')}</div>`
+    :`<p class="empty">${have.length?(dayOf(RW.ws)===thisW?'This week':'That week')+' is already planned.':'No run days left.'} Step to another week with ‹ ›.</p>`)+note;
 }
 function openRunLog(pre){
   const d=document.getElementById('runlogdlg'),f=document.getElementById('runlogfrm');pre=pre||{};
@@ -5027,6 +5069,8 @@ let PENDING_TRIP=null;
     if(k==='type'||k==='km'){RW.runs.sort((a,b)=>a.date.localeCompare(b.date));drawRunWeek()}
     if(k==='date'){RW.runs.sort((a,b)=>a.date.localeCompare(b.date));drawRunWeek()}});
   wf.addEventListener('click',ev=>{
+    const op=ev.target.closest('[data-ropen]');
+    if(op){const x=RW.runs[+op.dataset.ropen];RW.open=RW.open===x?null:x;RW.more=-1;drawRunWeek();return}
     const more=ev.target.closest('[data-rmore]');
     if(more){RW.more=+more.dataset.rmore;drawRunWeek();return}
     const dd=ev.target.closest('[data-rd]');
@@ -5042,7 +5086,7 @@ let PENDING_TRIP=null;
       RW.runs.sort((a,b)=>a.date.localeCompare(b.date));drawRunWeek();return}
     const b=ev.target.closest('[data-rm]');if(!b)return;RW.runs.splice(+b.dataset.rm,1);drawRunWeek()});
   document.getElementById('rwAdd').addEventListener('click',()=>{const today=dayOf(new Date());let d=RW.ws;for(let i=0;i<7;i++){const ds=dayOf(addDays(RW.ws,i));if(ds>=today&&!RW.runs.some(r=>r.date===ds)){d=addDays(RW.ws,i);break}}
-    RW.runs.push({date:dayOf(d)<today?today:dayOf(d),type:'easy',km:runKmFor('easy',6),start:runStartFor('easy')});RW.runs.sort((a,b)=>a.date.localeCompare(b.date));drawRunWeek()});
+    const nx={date:dayOf(d)<today?today:dayOf(d),type:'easy',km:runKmFor('easy',6),start:runStartFor('easy')};RW.runs.push(nx);RW.open=nx;RW.runs.sort((a,b)=>a.date.localeCompare(b.date));drawRunWeek()});
   wf.addEventListener('submit',ev=>{
     if(!ev.submitter||ev.submitter.value!=='save')return;
     const msg=document.getElementById('rwMsg');
