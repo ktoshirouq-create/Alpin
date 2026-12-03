@@ -947,6 +947,8 @@ body[data-view="today"] .todaysec .tlabel:first-of-type{margin-top:18px}
   color:var(--muted);min-width:66px;flex:0 0 auto}
 .shline>summary .v{flex:1;font-weight:600;font-size:16.5px;line-height:1.3}
 .shline>summary .v i{font-style:normal;font-weight:400;color:var(--muted)}
+.shline>summary .v i.until,.shline>summary .v .nw{white-space:nowrap}
+.pagrid .pacard:last-child:nth-child(3n+1){grid-column:1/-1;flex-direction:row;justify-content:center;gap:8px}
 .shline>summary .v.dim{font-weight:400;color:var(--far)}
 .shline>summary .a::after{content:'Change';color:var(--acc);font:600 13px Barlow,sans-serif;
   text-decoration:underline;text-underline-offset:3px}
@@ -1344,16 +1346,15 @@ button.chip::after{display:none}
     <div class="row2"><label>Type<select name="rtype"></select></label>
       <label class="">Distance, km<span class="stepper"><button type="button" class="stepbtn" data-step="-0.5" aria-label="less">–</button><input name="rkm" type="number" inputmode="decimal" min="1" max="60" step="0.5"><button type="button" class="stepbtn" data-step="0.5" aria-label="more">+</button></span></label></div></section>
 
-  <section class="epsec"><h4>When</h4>
+  <details class="shline" id="epWhenLn"><summary><span class="k">When</span><b class="v" id="svEpWhen"></b><span class="a"></span></summary>
     <div class="row2"><label>Day<input name="date" type="date" required></label>
-    <label>Start<input name="start" type="time" required></label></div></section>
+    <label>Start<input name="start" type="time" required></label></div>
+    <h4 class="tagh">Roughly how long</h4>
+    <div id="epChips" class="durchips" role="group" aria-label="Quick durations"><button type="button" data-min="30">30 min</button><button type="button" data-min="60">1 h</button><button type="button" data-min="120">2 h</button><button type="button" data-min="240">Half day</button><button type="button" data-min="480">Full day</button><button type="button" data-min="custom" id="epCustom">Custom</button></div>
+    <label class="minlab" id="epMinLab" hidden>Minutes<input name="minutes" type="number" min="5" max="720" inputmode="numeric" required></label></details>
 
-  <section class="epsec"><h4>How long</h4>
-    <div id="epChips" class="durchips" role="group" aria-label="Quick durations"><button type="button" data-min="30">30 min</button><button type="button" data-min="60">1 h</button><button type="button" data-min="120">2 h</button><button type="button" data-min="240">Half day</button><button type="button" data-min="480">Full day</button></div>
-    <label class="minlab">Minutes<input name="minutes" type="number" min="5" max="720" inputmode="numeric" required></label></section>
-
-  <section class="epsec"><h4>Title in your calendar</h4>
-    <input name="title" autocomplete="off" required></section>
+  <details class="shline" id="epTitleLn"><summary><span class="k">Title</span><b class="v" id="svEpTitle"></b><span class="a"></span></summary>
+    <input name="title" autocomplete="off" required></details>
 
   <p class="syncmsg" id="epMsg" role="status"></p>
   <div class="dbtns"><span></span><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="save">Save</button></div>
@@ -1419,8 +1420,8 @@ button.chip::after{display:none}
     <div class="durchips" id="paWhenBack" hidden><button type="button" data-day="0">Today</button><button type="button" data-day="-1">Yesterday</button><button type="button" data-day="-2">2 days ago</button></div>
     <div class="durchips" id="paFeel" hidden><span class="flab">Felt</span><button type="button" data-feel="easy">Easy</button><button type="button" data-feel="ok">OK</button><button type="button" data-feel="hard">Hard</button></div>
     <div class="row2"><label>Day<input name="date" type="date" required></label>
-    <label>Start<input name="start" type="time" required></label></div></details>
-  <details class="shline" id="lnLong"><summary><span class="k">How long</span><b class="v" id="svLong"></b><span class="a"></span></summary>
+    <label>Start<input name="start" type="time" required></label></div>
+    <h4 class="tagh">Roughly how long</h4>
     <p class="nudge" id="durHint" hidden></p>
     <div class="durchips" id="durChips"><button type="button" data-min="30">30 min</button><button type="button" data-min="60">1 h</button><button type="button" data-min="120">2 h</button><button type="button" data-min="240">Half day</button><button type="button" data-min="480">Full day</button>
       <button type="button" data-min="custom" id="durCustom">Custom</button></div>
@@ -1453,7 +1454,7 @@ button.chip::after{display:none}
   <div class="fabtns"><button class="btn" id="faPrev">Back</button><button class="btn pri" id="faGo">Start</button><button class="btn" id="faNext">Next</button></div>
 </div>
 <script>
-const BUILD='127';
+const BUILD='128';
 /* ---------- drawing ---------- */
 const L1=28,L2=28,T=38,UA=20,FA=18;
 const rad=d=>d*Math.PI/180;
@@ -2322,7 +2323,7 @@ async function pullHistory(){
     tombPrune();
     const rows=(j.rows||[]).filter(r=>!buried(r.id));
     const l=localLog(),ids=new Set(l.map(x=>x.id));
-    rows.forEach(r=>{if(!ids.has(r.id))l.push(r)});setLocalLog(l);
+    rows.forEach(r=>{if(!ids.has(r.id))l.push(r)});setLocalLog(l);winterFix();
     const back=new Set((j.rows||[]).map(r=>r.id));
     unbury(Object.keys(TOMB()).filter(id=>!back.has(id)&&!lsGet(QKEY,[]).some(o=>o.id===id)));
     setSync({last:Date.now(),error:''})}
@@ -2341,9 +2342,12 @@ const FEELS=[['easy','Easy'],['good','Good'],['hard','Hard']];
 const TABALIAS={'Climb outside':'Climbing','Boulder outside':'Bouldering'};
 const tabName=t=>TABALIAS[t]||t;
 const TABCOL={'Nepal':'#3B6FC4','Ice':'#3FA7D6','Climbing':'#E2685A','Bouldering':'#F2A38A','Ice climbing':'#2B8FC0',
-  'Run':'#3DAE74','Hike':'#9B7BE0','Warm up':'#E1B12C','Stretch':'#7C8894','Other':'#8A9AA8'};
+  'Run':'#3DAE74','Hike':'#9B7BE0','Winter sport':'#8DBAE0','Warm up':'#E1B12C','Stretch':'#7C8894','Other':'#8A9AA8'};
 const colOf=t=>TABCOL[tabName(t)]||'var(--muted)';
-const ACTIVITY=['Climbing','Bouldering','Ice climbing','Run','Hike','Other'];   // things you go out and do
+const ACTIVITY=['Climbing','Bouldering','Ice climbing','Run','Hike','Winter sport','Other'];
+// activities whose name is the kind itself: "Snowboarding", "Gym", never "Other · gym"
+const SOLO=['Winter sport','Other'];
+const whatName=(tab,kl)=>SOLO.includes(tab)&&kl?kl:tab;   // things you go out and do
 const isAct=t=>ACTIVITY.includes(tabName(t));
 const isSession=r=>isAct(r.tab)&&(!r.exercise_id||tabName(r.tab)==='Run');
 const TRAINTABS=['Nepal','Ice','Climbing','Warm up'];
@@ -2360,13 +2364,14 @@ const ICONP={
  'Warm up':'<path d="M12 21c3.6 0 6-2.4 6-5.6 0-4.4-4.6-5.6-3.6-10.4C11.6 6 9.4 8.2 9.4 11c0 1.4.5 2.2.5 3 0 1.2-1 1.4-1.7.6C7 13.4 6 14.6 6 16.2 6 18.9 8.4 21 12 21z"/>',
  Stretch:'<path d="M12 3.4a1.5 1.5 0 1 0 0-.1zM12 7v5.6M12 12.6 7.4 20M12 12.6 16.6 20M6.6 8.6 12 10l5.4-1.4"/>',
  Other:'<path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/>',
+ 'Winter sport':'<path d="M12 2.6v18.8M3.8 7.3l16.4 9.4M20.2 7.3 3.8 16.7M12 6.2 9.4 4M12 6.2 14.6 4M12 17.8 9.4 20M12 17.8 14.6 20M7.4 9.9 7 7.1M7.4 14.1 7 16.9M16.6 9.9l.4-2.8M16.6 14.1l.4 2.8"/>',
  flag:'<path d="M6 21V3M6 4.2h12.5L15.6 8l2.9 3.8H6"/>',
  snow:'<path d="M12 2.6v18.8M3.8 7.3l16.4 9.4M20.2 7.3 3.8 16.7M12 6.2 9.4 4M12 6.2 14.6 4M12 17.8 9.4 20M12 17.8 14.6 20M7.4 9.9 7 7.1M7.4 14.1 7 16.9M16.6 9.9l.4-2.8M16.6 14.1l.4 2.8"/>'};
 const ICON=(name,cls)=>{const d=ICONP[name]||ICONP.Other;
   return `<svg class="ic ${cls||''}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`};
-const TABICON={'Nepal':'🏔','Ice':'🧊','Climbing':'🧗','Stretch':'🧘','Warm up':'🔥','Run':'🏃','Hike':'🥾','Bouldering':'🪨','Ice climbing':'⛏️','Other':'✳️'};
+const TABICON={'Nepal':'🏔','Ice':'🧊','Climbing':'🧗','Stretch':'🧘','Warm up':'🔥','Run':'🏃','Hike':'🥾','Bouldering':'🪨','Ice climbing':'⛏️','Winter sport':'❄️','Other':'✳️'};
 const BASETABS=['Climbing','Bouldering','Ice climbing','Run','Hike'];
-const EXTRAS=[['Run',45],['Climbing',240],['Ice climbing',360],['Hike',180],['Nepal',45],['Other',60]];
+const EXTRAS=[['Run',45],['Climbing',240],['Ice climbing',360],['Hike',180],['Nepal',45],['Winter sport',240],['Other',60]];
 let calPicked=false,calDay=null;
 const PKEY='tpg:plans';
 const plansCache=()=>lsGet(PKEY,[]);
@@ -2479,6 +2484,25 @@ function clearStart(ds,start,minutes){
     .map(m=>Math.round(m/15)*15).filter(fits).sort((x,y)=>Math.abs(x-want)-Math.abs(y-want));
   return tries.length?min2hm(tries[0]):null;
 }
+/* Skiing used to live under Other. Move it, and anything that looks like a day on snow,
+   to Winter sport, in the calendar and the Sheet as well as here. Runs until nothing is left. */
+const WINTRE=/\b(ski|skiing|ski touring|skitour\w*|snowboard\w*|cross-country|langrenn)\b/i;
+function winterKind(title,k){return /snowboard/i.test(title)?'snowboard':(/tour/i.test(title)||k==='skitour')?'skitour'
+  :/cross-country|langrenn/i.test(title)?'xc':'ski'}
+function winterFix(){
+  plansCache().forEach(p=>{
+    if(tabName(p.tab)!=='Other'||p.pending)return;
+    const k=(S.kinds||{})[p.id];
+    if(!(k==='ski'||k==='skitour'||WINTRE.test(p.title||'')))return;
+    const nk=winterKind(p.title||'',k),parts=cleanTitle(p.title).split(' · ');
+    if(parts[0]==='Other'){parts.shift();if(parts[0]&&/^(skiing|ski touring)$/i.test(parts[0]))parts.shift();parts.unshift(kindLabel('Winter sport',nk))}
+    const title=parts.filter(Boolean).join(' · ')||kindLabel('Winter sport',nk);
+    S.kinds={...(S.kinds||{}),[p.id]:nk};
+    replacePlan({...p,tab:'Winter sport',title,items:[title]});
+  });
+  localLog().forEach(r=>{
+    if(tabName(r.tab)==='Other'&&WINTRE.test((r.exercise||'')+' '+(r.slot_name||'')))updateEntry(r.id,{tab:'Winter sport'})});
+}
 async function pullPlans(){
   pullAgenda();
   if(!connected())return;
@@ -2492,7 +2516,7 @@ async function pullPlans(){
     setPlans(merged.filter(p=>{if(seen.has(p.id))return false;seen.add(p.id);return true}));
     const back=new Set((j.plans||[]).map(p=>p.id));
     unbury(Object.keys(TOMB()).filter(id=>!back.has(id)&&!lsGet(QKEY,[]).some(o=>o.id===id)));
-    setSync({last:Date.now(),error:''})}
+    setSync({last:Date.now(),error:''});winterFix()}
   catch(e){setSync({error:e.message})}
   if(linkPlan){const p=plansCache().find(x=>x.id===linkPlan);if(p){calSel=p.date;calMonth=monthStart(new Date(p.date+'T12:00'))}linkPlan=null}
   if(cur==='history'||cur==='today')render();
@@ -3262,7 +3286,7 @@ const DISC=[['run','Running'],['ice','Ice'],['climb','Climbing'],
             ['boulder','Bouldering'],['legs','Legs and hills']];
 const DISCWHAT={run:'Easy, tempo, threshold, intervals',ice:'Tool hangs, grip and support work',
   climb:'Rope climbing, hangboard, stamina',boulder:'Indoor and outdoor bouldering',
-  legs:'Any of: pack day, long hike, stairs, StairMaster, hill repeats, lower-body strength'};
+  legs:'Any of: pack day, long hike, stairs, StairMaster, hill repeats, lower-body strength, ski touring, cross-country'};
 const DIALS=()=>{S.dials=S.dials||{};return S.dials};
 function dialOf(id){
   const d=(DIALS()[id])||{};
@@ -3310,7 +3334,7 @@ function blockOn(date){
 const SESSDIAL={run:'run',ice:'ice',climb:'climb',boulder:'boulder',legs:'legs'};
 const SESSLBL={run:'runs',ice:'ice sessions',climb:'climbing',boulder:'bouldering',legs:'leg sessions'};
 /* The week's shape on Today, with what you have already done ticked off. */
-const LEGRE=/stair|pack|long hike|hill|step-up|step down|split squat|squat|deadlift|calf|lunge/i;
+const LEGRE=/stair|pack|long hike|hill|step-up|step down|split squat|squat|deadlift|calf|lunge|ski touring|cross-country|langrenn/i;
 const SESSMATCH={
   run:r=>tabName(r.tab)==='Run',
   ice:r=>tabName(r.tab)==='Ice climbing',
@@ -3885,7 +3909,8 @@ const KINDS={Run:[['easy','Easy'],['long','Long'],['tempo','Tempo'],['threshold'
   'Ice climbing':[['crag','Ice cragging'],['multi','Multipitch'],['mixed','Mixed'],['alpine','Alpine']],
   Hike:[['day','Day hike'],['overnight','Overnight'],['hut','Hut to hut'],['approach','Approach']],
   Nepal:[],
-  Other:[['gym','Gym'],['mobility','Mobility'],['skitour','Ski touring'],['ski','Skiing'],['bike','Cycling'],['swim','Swim'],['rest','Rest'],['travel','Travel']]};
+  'Winter sport':[['snowboard','Snowboarding'],['ski','Skiing'],['skitour','Ski touring'],['xc','Cross-country']],
+  Other:[['gym','Gym'],['mobility','Mobility'],['bike','Cycling'],['swim','Swim'],['rest','Rest'],['travel','Travel']]};
 const TAGS={Run:[['trail','Trail'],['hills','Hills']],
   Climbing:[['indoor','Indoor'],['outdoor','Outdoor'],['multi','Multipitch'],['alpine','Alpine']],
   'Ice climbing':[['indoor','Indoor']],
@@ -3950,7 +3975,7 @@ function guessExtra(tab,title){
 }
 const KINDMIN={day:180,pack:300,peak:480,boulder:120,overnight:420,hut:480,scramble:360,ferrata:300,snowshoe:240,approach:120,
   indoor:180,toprope:150,sport:300,trad:420,multi:480,alpine:600,board:90,circuits:120,crag:360,mixed:360,
-  gym:60,mobility:20,skitour:300,ski:240,bike:120,swim:60,rest:0,travel:240};
+  gym:60,mobility:20,skitour:300,ski:240,snowboard:240,xc:120,bike:120,swim:60,rest:0,travel:240};
 const needsKm=t=>t==='Run'||t==='Hike';
 const MULTIDAY=['overnight','hut','alpine','multi','skitour','travel'];
 const isMulti=(kind,tags)=>MULTIDAY.includes(kind)||(tags||[]).some(t=>MULTIDAY.includes(t)&&t!=='multi');
@@ -3971,6 +3996,7 @@ const TRAINFOR={Run:[],
   'Ice climbing':[['ice',0],['ice',1]],
   Hike:[],
   Nepal:[['nepal',0],['nepal',1]],
+  'Winter sport':[],
   Other:[]};
 function trainFor(tab){
   return (TRAINFOR[tab]||[]).map(([pid,i])=>{const p=PROGS.find(x=>x.id===pid);
@@ -4001,7 +4027,7 @@ function openPlan(){
   f.date.max='';
   f.detail.value='';f.minutes.value='';f.minutes.dataset.manual='';f.title.value='';f.title.dataset.auto='1';f.km.value='';f.km.dataset.auto='1';f.up.value='';
   document.getElementById('paNums').hidden=true;
-  ['lnWhat','lnWhen','lnLong','lnWhere'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.open=i===0});
+  ['lnWhat','lnWhen','lnWhere'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.open=i===0});
   {const lab=document.getElementById('minLab');if(lab)lab.hidden=true}
   setTimeout(sheetSummary,0);
   document.getElementById('paGrid').innerHTML=EXTRAS.map(([t])=>`<button type="button" class="pacard" data-pa="${esc(t)}" style="--tc:${colOf(t)}">${ICON(t)}<span>${esc(t)}</span></button>`).join('')
@@ -4117,6 +4143,10 @@ function paNudge(){
   n.hidden=!multi;
   if(multi)n.innerHTML=`Staying out overnight? <button type="button" class="link" data-act="toTrip">Plan this as a trip</button> and each day gets its own plan.`;
 }
+// when a session that starts at t and lasts m minutes ends
+const untilOf=(t,m)=>{const e=(hm2min(t)+(+m||0))%1440;return pad2(Math.floor(e/60))+':'+pad2(e%60)};
+// a length as the When line reads it: 4 h, 1 h 35, 45 min
+const LENOF=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+(m%60):''}`:`${m} min`;
 const DURNAME=m=>m==30?'30 min':m==60?'1 h':m==120?'2 h':m==240?'Half day':m==480?'Full day'
   :m>=60?`${Math.floor(m/60)} h${m%60?' '+(m%60):''}`:`${m} min`;
 function paPack(){
@@ -4134,15 +4164,16 @@ function sheetSummary(){
   const kl=PA.kind?kindLabel(PA.tab,PA.kind):'';
   const tr=PA.train.length?`${PA.train.length} picked`:'';
   const xw=PA.train.length?[]:extraWords(PA.tab,PA.tags,paPack());
-  set('svWhat',PA.tab?`${PA.tab}${kl?' · '+[kl.toLowerCase(),...xw].join(' · '):tr?' · '+tr:''}`:'Pick one',!PA.tab);
+  {const solo=SOLO.includes(PA.tab)&&kl,rest=solo?xw:kl?[kl.toLowerCase(),...xw]:[];
+   set('svWhat',PA.tab?`${whatName(PA.tab,kl)}${rest.length?' · '+rest.join(' · '):tr?' · '+tr:''}`:'Pick one',!PA.tab);}
   // when
   const d=f.date.value,t=f.start.value,td=dayOf(new Date());
   const dayTxt=!d?'':d===td?'Today':d===dayOf(addDays(new Date(),1))?'Tomorrow'
     :d===dayOf(addDays(new Date(),-1))?'Yesterday':niceDay(d);
-  set('svWhen',`${dayTxt}${t?' · '+t:''}${f.already.checked&&PA_FEEL?' · '+PA_FEEL:''}`);
-  // how long
   const mins=parseInt(f.minutes.value,10)||0;
-  set('svLong',mins?DURNAME(mins):'Pick a length',!mins);
+  {const el=document.getElementById('svWhen');
+   if(el){el.innerHTML=`${esc(dayTxt)}${t?' · '+esc(t):''}${mins?` · <span class="nw">${esc(LENOF(mins))}</span>`:''}${f.already.checked&&PA_FEEL?' · '+esc(PA_FEEL):''}${t&&mins?` <i class="until">until ${untilOf(t,mins)}</i>`:''}`;
+     el.classList.remove('dim')}}
   // where
   const det=(f.detail.value||'').trim();
   set('svWhere',det||'Add a place',!det);
@@ -4178,6 +4209,7 @@ function planAuto(){
     else{const xw=extraWords(PA.tab,PA.tags,paPack()).map(x=>' · '+x).join('');
       f.title.value=PA.tab==='Run'
       ? `${RUNLBL[PA.kind]||'Run'}${xw}${km?' · '+km+' km':''}${det?' · '+det:''}`
+      : SOLO.includes(PA.tab)&&kl?`${kl}${xw}${det?' · '+det:''}`
       : `${PA.tab}${kl?' · '+kl.toLowerCase():''}${xw}${det?' · '+det:''}${nums}`;}
   }
 }
@@ -5099,16 +5131,31 @@ function epTitleNow(){
   const det=parts.join(' · ').trim();
   if(EP_TYPE==='Run')return;
   const xw=extraWords(EP_TYPE,EP_TAGS,epPack()).map(x=>' · '+x).join('');
-  f.title.value=`${EP_TYPE}${kl?' · '+kl.toLowerCase():''}${xw}${det?' · '+det:''}`.trim();
+  f.title.value=(SOLO.includes(EP_TYPE)&&kl?`${kl}${xw}${det?' · '+det:''}`
+    :`${EP_TYPE}${kl?' · '+kl.toLowerCase():''}${xw}${det?' · '+det:''}`).trim();
+  epWhenSum();
+}
+// the When and Title lines of the editor, as they read when shut
+function epWhenSum(){
+  const f=document.getElementById('editplanfrm'),w=document.getElementById('svEpWhen'),tl=document.getElementById('svEpTitle');
+  if(!f||!w)return;
+  const d=f.date.value,t=f.start.value,m=parseInt(f.minutes.value,10)||0,td=dayOf(new Date());
+  const dayTxt=!d?'':d===td?'Today':d===dayOf(addDays(new Date(),1))?'Tomorrow':d===dayOf(addDays(new Date(),-1))?'Yesterday':niceDay(d);
+  w.innerHTML=`${esc(dayTxt)}${t?' · '+esc(t):''}${m?` · <span class="nw">${esc(LENOF(m))}</span>`:''}${t&&m?` <i class="until">until ${untilOf(t,m)}</i>`:''}`;
+  if(tl)tl.textContent=f.title.value||'';
+  const on=[...document.querySelectorAll('#epChips [data-min]')].some(x=>+x.dataset.min===m);
+  document.querySelectorAll('#epChips button').forEach(x=>x.classList.toggle('on',x.id==='epCustom'?!on&&!document.getElementById('epMinLab').hidden:+x.dataset.min===m));
 }
 function epWhatNow(){
   const kl=((KINDS[EP_TYPE]||[]).find(x=>x[0]===EP_KIND)||[])[1];
   const n=document.getElementById('epWhatNow');
   const xw=EP_TYPE==='Run'?[]:extraWords(EP_TYPE,EP_TAGS,epPack());
-  if(n)n.innerHTML=`${esc(EP_TYPE||'')}${kl?` <i>· ${esc([kl.toLowerCase(),...xw].join(' · '))}</i>`:''}`;
+  const rest=SOLO.includes(EP_TYPE)&&kl?xw:kl?[kl.toLowerCase(),...xw]:[];
+  if(n)n.innerHTML=`${esc(whatName(EP_TYPE||'',kl))}${rest.length?` <i>· ${esc(rest.join(' · '))}</i>`:''}`;
   const ic=document.getElementById('epIcon');
   if(ic)ic.innerHTML=EP_TYPE?ICON(EP_TYPE):'';
   if(ic)ic.style.color=colOf(EP_TYPE||'');
+  epWhenSum();
 }
 function drawEpKinds(){
   const ks=KINDS[EP_TYPE]||[],head=document.getElementById('epKindHead'),box=document.getElementById('epKinds');
@@ -5150,7 +5197,10 @@ function openPlanEdit(id){
   f.rtype.innerHTML=Object.keys(RUNLBL).map(k=>`<option value="${k}">${RUNLBL[k]}</option>`).join('');
   f.rtype.value=m.type||'easy';f.rkm.value=m.km||'';
   document.getElementById('epMsg').textContent='';
-  f.minutes.dataset.touched='';document.querySelectorAll('#epChips button').forEach(x=>x.classList.toggle('on',+x.dataset.min===+p.minutes));
+  f.minutes.dataset.touched='';
+  document.getElementById('epWhenLn').open=false;document.getElementById('epTitleLn').open=false;
+  document.getElementById('epMinLab').hidden=[30,60,120,240,480].includes(+p.minutes);
+  epWhenSum();
   d.showModal();
 }
 function replacePlan(plan){
@@ -5163,9 +5213,12 @@ function replacePlan(plan){
 (function(){
   const f=document.getElementById('editplanfrm');
   document.getElementById('epChips').addEventListener('click',ev=>{const b=ev.target.closest('[data-min]');if(!b)return;
-    f.minutes.value=b.dataset.min;document.querySelectorAll('#epChips button').forEach(x=>x.classList.toggle('on',x===b))});
-  f.minutes.addEventListener('input',()=>{f.minutes.dataset.touched='1';document.querySelectorAll('#epChips button').forEach(x=>x.classList.remove('on'))});
-  f.title.addEventListener('input',()=>{f.title.dataset.auto=f.title.value?'0':'1'});
+    const lab=document.getElementById('epMinLab');
+    if(b.dataset.min==='custom'){lab.hidden=false;document.querySelectorAll('#epChips button').forEach(x=>x.classList.toggle('on',x===b));f.minutes.focus();return}
+    lab.hidden=true;f.minutes.value=b.dataset.min;f.minutes.dataset.touched='1';epWhenSum()});
+  f.minutes.addEventListener('input',()=>{f.minutes.dataset.touched='1';epWhenSum()});
+  f.date.addEventListener('input',epWhenSum);f.start.addEventListener('input',epWhenSum);
+  f.title.addEventListener('input',()=>{f.title.dataset.auto=f.title.value?'0':'1';epWhenSum()});
   document.getElementById('epKinds').addEventListener('click',ev=>{
     const mo=ev.target.closest('[data-epmore]');
     if(mo){EP_MORE=mo.dataset.epmore==='1';drawEpKinds();return}
@@ -5195,9 +5248,10 @@ function replacePlan(plan){
       document.getElementById('epRun').hidden=t!=='Run';
       if(t==='Run'){const km=Math.round((parseFloat(f.rkm.value)||0)*10)/10;if(!keepTitle)f.title.value=`${RUNLBL[f.rtype.value]||'Run'}${km?' · '+km+' km':''}`}
       else if(!keepTitle)f.title.value=`${t}${det?' · '+det:''}`.trim();
-      EP_KIND=guessKind(t,f.title.value);EP_TAGS=[];EP_PACK='';f.eppackkg.value='';drawEpKinds();epWhatNow();
+      EP_KIND=guessKind(t,f.title.value);EP_TAGS=[];EP_PACK='';f.eppackkg.value='';drawEpKinds();if(t!=='Run')epTitleNow();epWhatNow();
       const def=(EXTRAS.find(x=>x[0]===t)||[])[1];if(def&&!f.minutes.dataset.touched)f.minutes.value=def;
       document.querySelectorAll('#epChips button').forEach(x=>x.classList.toggle('on',+x.dataset.min===+f.minutes.value));
+      epWhenSum();
     }});
   f.addEventListener('change',ev=>{
     if(!EP||EP_TYPE!=='Run')return;
@@ -5205,6 +5259,7 @@ function replacePlan(plan){
       const km=Math.round((parseFloat(f.rkm.value)||0)*10)/10,lbl=RUNLBL[f.rtype.value]||'Run';
       f.title.value=`${lbl}${km?' · '+km+' km':''}`;
       if(km)f.minutes.value=Math.max(15,Math.round(km*runPace(f.rtype.value)/5)*5);
+      epWhenSum();
     }});
   document.getElementById('epDel').addEventListener('click',()=>{
     const p=EP;if(!p)return;
@@ -5224,7 +5279,7 @@ function replacePlan(plan){
      const kx={...(S.kx||{})};
      if(tg.length||pk.p)kx[p.id]={t:tg,...pk};else delete kx[p.id];
      S.kx=kx;}
-    if(newTab!=='Run'){delete S.runMeta[p.id];const det=(p.title.split(' · ').slice(1).join(' · ')||'').trim();p.items=[newTab+(det?': '+det:'')]}
+    if(newTab!=='Run'){delete S.runMeta[p.id];const det=(p.title.split(' · ').slice(1).join(' · ')||'').trim();p.items=[SOLO.includes(newTab)?p.title:newTab+(det?': '+det:'')]}
     if(newTab==='Run'){const km=Math.round((parseFloat(f.rkm.value)||0)*10)/10,ty=f.rtype.value;
       S.runMeta[p.id]={type:ty,km};p.items=[`${RUNLBL[ty]}${km?': '+km+' km':''}`,zoneText(RUNZONE[ty]||[2,2])]}
     p.link=location.origin+location.pathname+'#plan='+p.id;
@@ -5485,7 +5540,7 @@ document.getElementById('paKinds').addEventListener('click',ev=>{
     const plan={id,date:f.date.value,start:f.start.value,minutes:Math.max(5,Math.min(720,parseInt(f.minutes.value,10)||60)),
       title:cleanTitle(f.title.value)||PA.tab,tab:PA.tab,
       items:[PA.tab==='Run'?`${RUNLBL[PA.kind]||'Run'}${(PA.tags||[]).map(k=>' · '+tagLabel('Run',k).toLowerCase()).join('')}${km?': '+km+' km':''} · ${zoneText(RUNZONE[PA.kind]||[2,2])}`
-        :`${PA.tab}${kl?' · '+kl:''}${extraWords(PA.tab,PA.tags,paPack()).map(x=>' · '+x).join('')}${det?' · '+det:''}${PA.tab==='Hike'&&(km||(parseInt(f.up.value,10)||0))?' · '+[km?km+' km':'',(parseInt(f.up.value,10)||0)?(parseInt(f.up.value,10))+' m up':''].filter(Boolean).join(', '):''}`],
+        :`${whatName(PA.tab,kl)}${kl&&!SOLO.includes(PA.tab)?' · '+kl:''}${extraWords(PA.tab,PA.tags,paPack()).map(x=>' · '+x).join('')}${det?' · '+det:''}${PA.tab==='Hike'&&(km||(parseInt(f.up.value,10)||0))?' · '+[km?km+' km':'',(parseInt(f.up.value,10)||0)?(parseInt(f.up.value,10))+' m up':''].filter(Boolean).join(', '):''}`],
       link:location.origin+location.pathname+'#plan='+id};
     S.kinds={...(S.kinds||{}),[id]:PA.kind};
     {const pk=paPack(),tg=PA.train.length?[]:(PA.tags||[]);
@@ -5783,7 +5838,7 @@ document.getElementById('faLive').addEventListener('click',ev=>{
     const keepP=F.p,keepLeft=F.left;setEx(true);F.p=Math.min(keepP,F.ph.length-1);F.left=Math.min(keepLeft,F.ph[F.p].t);drawFA();saveSession();
     undoBar('Slot '+(i+1)+' from here on',()=>{});return}
 });
-['planfrm','tripnewfrm'].forEach(id=>{
+['planfrm','tripnewfrm','editplanfrm'].forEach(id=>{
   const frm=document.getElementById(id);if(!frm)return;
   frm.addEventListener('toggle',ev=>{
     const d=ev.target;if(!d.matches('.shline')||!d.open)return;
